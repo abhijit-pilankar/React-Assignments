@@ -1,0 +1,137 @@
+.app-layout {
+  min-height: 100vh;
+}
+
+.app-header {
+  display: flex;
+  align-items: center;
+  background: #001529;
+  padding: 0 24px;
+}
+
+.header-inner {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.header-icon {
+  color: #fff;
+  font-size: 1.5rem;
+}
+
+.header-title {
+  color: #fff !important;
+  margin: 0 !important;
+  flex: 1;
+  margin-left: 12px !important;
+}
+
+.dashboard-content {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.detail-content {
+  padding: 24px;
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.profile-card {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.user-card-link {
+  text-decoration: none;
+  color: inherit;
+}
+
+.user-card {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.user-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12) !important;
+}
+
+.user-avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.tile-avatar-wrapper {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0 8px;
+  background: #f5f5f5;
+}
+
+.tile-details {
+  margin-top: 12px !important;
+  margin-bottom: 0 !important;
+}
+
+.user-tile .ant-card-actions {
+  background: #fafafa;
+}
+
+.login-layout {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+
+.login-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+}
+
+.login-card {
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+}
+
+.text-center {
+  text-align: center;
+}
+
+.section-title {
+  margin-top: 32px !important;
+}
+
+.hint-text {
+  margin-top: 24px;
+  color: #666;
+  text-align: center;
+}
+
+.assignment-section {
+  margin-bottom: 24px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.bootstrap-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 991px) {
+  .assignment-section {
+    display: none !important;
+  }
+}
