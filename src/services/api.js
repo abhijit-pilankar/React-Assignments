@@ -70,3 +70,9 @@ export async function fetchPublicUsers() {
   const { data } = await axios.get(JSON_PLACEHOLDER_URL);
   return data;
 }
+
+/** Fetch a single user by id (JSON Placeholder; works in mock and public flows). */
+export async function fetchUserById(userId) {
+  const { data } = await axios.get(`${JSON_PLACEHOLDER_URL}/${userId}`);
+  return data;
+}

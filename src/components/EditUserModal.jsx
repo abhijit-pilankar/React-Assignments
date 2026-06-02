@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
+import PropTypes from 'prop-types';
 import { Form, Input, Modal } from 'antd';
+import { UserShape } from '../types/userPropTypes';
 
 function EditUserModal({ open, user, onCancel, onSave }) {
   const [form] = Form.useForm();
@@ -84,5 +86,16 @@ function EditUserModal({ open, user, onCancel, onSave }) {
     </Modal>
   );
 }
+
+EditUserModal.propTypes = {
+  open: PropTypes.bool.isRequired,
+  user: UserShape,
+  onCancel: PropTypes.func.isRequired,
+  onSave: PropTypes.func.isRequired,
+};
+
+EditUserModal.defaultProps = {
+  user: null,
+};
 
 export default EditUserModal;

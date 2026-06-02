@@ -1,16 +1,13 @@
 import { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { Button, Col, Layout, Row, Space, Typography } from 'antd';
 import { LogoutOutlined, TeamOutlined } from '@ant-design/icons';
-import { Container, Row as BootstrapRow } from 'react-bootstrap';
 import LoadingSpinner from '../components/LoadingSpinner';
 import UserTile from '../components/UserTile';
-import UserCardBootstrap from '../components/UserCardBootstrap';
 import EditUserModal from '../components/EditUserModal';
 import { logout } from '../store/authSlice';
 import { loadUsers, updateUser, deleteUser, clearUsers } from '../store/usersSlice';
-import { useNavigate } from 'react-router-dom';
 
 const { Header, Content } = Layout;
 const { Title } = Typography;
@@ -24,9 +21,6 @@ function DashboardPage() {
 
   useEffect(() => {
     dispatch(loadUsers());
-    return () => {
-      dispatch(clearUsers());
-    };
   }, [dispatch]);
 
   const handleLogout = () => {
@@ -50,7 +44,7 @@ function DashboardPage() {
     dispatch(deleteUser(userId));
   };
 
-  if (loading) {
+  if (loading && users.length === 0) {
     return <LoadingSpinner />;
   }
 
@@ -62,31 +56,30 @@ function DashboardPage() {
           <Title level={4} className="header-title">
             User Profiles Dashboard
           </Title>
-          <Button
-            type="primary"
-            danger
-            icon={<LogoutOutlined />}
-            onClick={handleLogout}
-            data-testid="logout-button"
-          >
-            Logout
-          </Button>
+          <Space>
+            <Link to="/dashboard/bootstrap">
+              <Button type="default">Assignment 1 (Bootstrap)</Button>
+            </Link>
+            <Button
+              type="primary"
+              danger
+              icon={<LogoutOutlined />}
+              onClick={handleLogout}
+              data-testid="logout-button"
+            >
+              Logout
+            </Button>
+          </Space>
         </Space>
       </Header>
       <Content className="dashboard-content">
-        {error && <div className="alert alert-danger">{error}</div>}
-        <div className="assignment-section d-none d-lg-block">
-          <Title level={5}>Assignment 1 view (Bootstrap cards)</Title>
-          <Container>
-            <BootstrapRow xs={1} className="g-4 bootstrap-grid">
-              {users.map((user) => (
-                <UserCardBootstrap key={`bootstrap-${user.id}`} user={user} />
-              ))}
-            </BootstrapRow>
-          </Container>
-        </div>
+        {error && (
+          <div className="alert alert-danger" role="alert">
+            {error}
+          </div>
+        )}
         <Title level={5} className="section-title">
-          User Profiles (Assignment 2 - Ant Design)
+          User Profiles (Ant Design)
         </Title>
         <Row gutter={[16, 16]} className="user-tiles-grid">
           {users.map((user) => (
@@ -98,10 +91,6 @@ function DashboardPage() {
         {users.length === 0 && !error && (
           <p className="text-center text-muted">No users to display.</p>
         )}
-        <p className="hint-text">
-          Click a card to view full profile. Assignment 1 demo:{' '}
-          <Link to={users[0] ? `/users/${users[0].id}` : '#'}>open first profile</Link>
-        </p>
       </Content>
       <EditUserModal
         open={modalOpen}

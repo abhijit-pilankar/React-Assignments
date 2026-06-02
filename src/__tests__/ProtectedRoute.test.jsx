@@ -14,6 +14,8 @@ function renderWithAuth(isAuthenticated) {
       auth: {
         token: isAuthenticated ? 'token' : null,
         isAuthenticated,
+        loading: false,
+        error: null,
       },
     },
   });

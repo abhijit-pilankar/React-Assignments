@@ -1,9 +1,12 @@
-import { useMemo } from 'react';
-import { useSelector } from 'react-redux';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import { Link, useNavigate, useParams } from 'react-router-dom';
-import { ArrowLeftOutlined, UserOutlined } from '@ant-design/icons';
-import { Avatar, Button, Card, Descriptions, Layout, Typography } from 'antd';
-import { getAvatarUrl, formatAddress } from '../utils/avatar';
+import { ArrowLeftOutlined } from '@ant-design/icons';
+import { Button, Card, Descriptions, Layout, Typography } from 'antd';
+import LoadingSpinner from '../components/LoadingSpinner';
+import UserProfileHeader from '../components/UserProfileHeader';
+import { loadUserById } from '../store/usersSlice';
+import { formatAddress } from '../utils/avatar';
 
 const { Header, Content } = Layout;
 const { Title } = Typography;
@@ -11,12 +14,19 @@ const { Title } = Typography;
 function UserDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const dispatch = useDispatch();
   const users = useSelector((state) => state.users.list);
+  const { detailLoading, detailError } = useSelector((state) => state.users);
 
-  const user = useMemo(
-    () => users.find((item) => String(item.id) === String(id)),
-    [users, id],
-  );
+  const user = users.find((item) => String(item.id) === String(id));
+
+  useEffect(() => {
+    dispatch(loadUserById(id));
+  }, [dispatch, id]);
+
+  if ((detailLoading && !user) || (!user && !detailError)) {
+    return <LoadingSpinner label="Loading profile..." />;
+  }
 
   if (!user) {
     return (
@@ -24,6 +34,7 @@ function UserDetailPage() {
         <Content className="detail-content">
           <Card>
             <Title level={4}>User not found</Title>
+            {detailError && <Typography.Text type="danger">{detailError}</Typography.Text>}
             <Button type="link" onClick={() => navigate('/dashboard')}>
               Back to dashboard
             </Button>
@@ -42,13 +53,7 @@ function UserDetailPage() {
       </Header>
       <Content className="detail-content">
         <Card className="profile-card" data-testid="user-profile">
-          <div className="profile-header">
-            <Avatar size={120} src={getAvatarUrl(user.username)} icon={<UserOutlined />} />
-            <div>
-              <Title level={2}>{user.name}</Title>
-              <Typography.Text type="secondary">@{user.username}</Typography.Text>
-            </div>
-          </div>
+          <UserProfileHeader user={user} />
           <Descriptions bordered column={1} size="middle">
             <Descriptions.Item label="Email">{user.email}</Descriptions.Item>
             <Descriptions.Item label="Phone">{user.phone}</Descriptions.Item>

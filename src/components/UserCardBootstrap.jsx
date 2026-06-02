@@ -1,11 +1,17 @@
+import PropTypes from 'prop-types';
 import { Card, Col } from 'react-bootstrap';
 import { Link } from 'react-router-dom';
-import { getAvatarUrl, formatAddress } from '../utils/avatar';
+import { formatAddress, getAvatarUrl } from '../utils/avatar';
+import { UserShape } from '../types/userPropTypes';
 
 function UserCardBootstrap({ user }) {
   return (
     <Col xs={12} sm={6} lg={4} className="mb-4">
-      <Link to={`/users/${user.id}`} className="user-card-link">
+      <Link
+        to={`/users/${user.id}`}
+        className="user-card-link"
+        aria-label={`View profile for ${user.name}`}
+      >
         <Card className="h-100 shadow-sm user-card">
           <Card.Body className="text-center">
             <img
@@ -32,5 +38,9 @@ function UserCardBootstrap({ user }) {
     </Col>
   );
 }
+
+UserCardBootstrap.propTypes = {
+  user: UserShape.isRequired,
+};
 
 export default UserCardBootstrap;

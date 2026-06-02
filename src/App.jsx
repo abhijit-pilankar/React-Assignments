@@ -3,6 +3,7 @@ import { Provider, useSelector } from 'react-redux';
 import ProtectedRoute from './components/ProtectedRoute';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
+import BootstrapUsersPage from './pages/BootstrapUsersPage';
 import UserDetailPage from './pages/UserDetailPage';
 import { store } from './store';
 import './App.css';
@@ -21,6 +22,14 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <DashboardPage />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/dashboard/bootstrap"
+        element={
+          <ProtectedRoute>
+            <BootstrapUsersPage />
           </ProtectedRoute>
         }
       />

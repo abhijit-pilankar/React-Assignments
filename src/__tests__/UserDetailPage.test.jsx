@@ -1,10 +1,18 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { configureStore } from '@reduxjs/toolkit';
 import UserDetailPage from '../pages/UserDetailPage';
 import usersReducer from '../store/usersSlice';
 import authReducer from '../store/authSlice';
+import { authPersistenceMiddleware } from '../store/authPersistenceMiddleware';
+
+jest.mock('../services/api', () => ({
+  fetchUserById: jest.fn(),
+  fetchUsers: jest.fn(),
+}));
+
+import { fetchUserById } from '../services/api';
 
 const sampleUser = {
   id: 1,
@@ -17,29 +25,57 @@ const sampleUser = {
   company: { name: 'Romaguera-Crona' },
 };
 
+function renderDetail(initialEntries, preloadedUsers = { list: [sampleUser], loading: false, error: null, detailLoading: false, detailError: null }) {
+  const store = configureStore({
+    reducer: { users: usersReducer, auth: authReducer },
+    middleware: (getDefaultMiddleware) =>
+      getDefaultMiddleware().concat(authPersistenceMiddleware),
+    preloadedState: {
+      users: preloadedUsers,
+      auth: { token: 't', isAuthenticated: true, loading: false, error: null },
+    },
+  });
+
+  return render(
+    <Provider store={store}>
+      <MemoryRouter initialEntries={initialEntries}>
+        <Routes>
+          <Route path="/users/:id" element={<UserDetailPage />} />
+        </Routes>
+      </MemoryRouter>
+    </Provider>,
+  );
+}
+
 describe('UserDetailPage', () => {
-  it('renders user profile details', () => {
-    const store = configureStore({
-      reducer: { users: usersReducer, auth: authReducer },
-      preloadedState: {
-        users: { list: [sampleUser], loading: false, error: null },
-        auth: { token: 't', isAuthenticated: true },
-      },
-    });
+  beforeEach(() => {
+    jest.clearAllMocks();
+    fetchUserById.mockResolvedValue(sampleUser);
+  });
 
-    render(
-      <Provider store={store}>
-        <MemoryRouter initialEntries={['/users/1']}>
-          <Routes>
-            <Route path="/users/:id" element={<UserDetailPage />} />
-          </Routes>
-        </MemoryRouter>
-      </Provider>,
-    );
-
+  it('renders user profile when user is in Redux (navigation from dashboard)', () => {
+    renderDetail(['/users/1']);
     expect(screen.getByTestId('user-profile')).toBeInTheDocument();
     expect(screen.getByText('Leanne Graham')).toBeInTheDocument();
-    expect(screen.getByText('Sincere@april.biz')).toBeInTheDocument();
-    expect(screen.getByText('Romaguera-Crona')).toBeInTheDocument();
+    expect(fetchUserById).not.toHaveBeenCalled();
+  });
+
+  it('fetches user by id when list was cleared (deep link / refresh)', async () => {
+    renderDetail(['/users/1'], {
+      list: [],
+      loading: false,
+      error: null,
+      detailLoading: false,
+      detailError: null,
+    });
+
+    await waitFor(() => {
+      expect(fetchUserById).toHaveBeenCalledWith('1');
+    });
+
+    await waitFor(() => {
+      expect(screen.getByTestId('user-profile')).toBeInTheDocument();
+      expect(screen.getByText('Leanne Graham')).toBeInTheDocument();
+    });
   });
 });

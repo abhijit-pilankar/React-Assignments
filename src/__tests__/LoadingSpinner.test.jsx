@@ -5,6 +5,6 @@ describe('LoadingSpinner', () => {
   it('renders the loading indicator', () => {
     render(<LoadingSpinner />);
     expect(screen.getByTestId('loading-spinner')).toBeInTheDocument();
-    expect(screen.getByText(/loading users/i)).toBeInTheDocument();
+    expect(screen.getByRole('status')).toHaveAttribute('aria-busy', 'true');
   });
 });

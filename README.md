@@ -21,7 +21,8 @@ The app displays **10 user profiles** with avatar, name, email, phone, address, 
 11. [Project structure](#project-structure)
 12. [Tech stack](#tech-stack)
 13. [Troubleshooting](#troubleshooting)
-14. [Demo references](#demo-references)
+14. [Architecture notes](#architecture-notes)
+15. [Demo references](#demo-references)
 
 ---
 
@@ -130,14 +131,14 @@ Click **Login**.
 - **Success** → Dashboard with 10 user profile tiles.
 - **Wrong credentials** → Error message: **"Invalid Login"**.
 
-### Step 3: Explore the dashboard (Assignments 1 & 2)
+### Step 3: Explore the dashboard (Assignment 2 — Ant Design)
 
 After login:
 
-1. A **loading spinner** appears while users are fetched (Assignment 1).
-2. **Ant Design** user tiles show on all screen sizes (Assignment 2 — responsive).
-3. On **large screens (desktop)**, **Bootstrap** cards are also shown (Assignment 1 layout).
-4. Each tile/card shows: avatar, name, email, phone, address, website, company.
+1. A **loading spinner** appears while users are fetched (accessible `role="status"`).
+2. **Ant Design** user tiles show on all screen sizes (responsive grid).
+3. Each tile shows: avatar, name, email, phone, address, website, company.
+4. For **Assignment 1 Bootstrap layout**, click **Assignment 1 (Bootstrap)** in the header → `/dashboard/bootstrap` (separate page; no duplicate list on the main dashboard).
 
 ### Step 4: View a user profile (Assignment 1 — React Router)
 
@@ -179,7 +180,7 @@ After login:
 | DiceBear avatars per `username` | `src/utils/avatar.js` → `getAvatarUrl()` |
 | Loading indicator until data loads | `src/components/LoadingSpinner.jsx` (SpinKit-style) |
 | Display profile fields (avatar, name, email, phone, address, website, company) | `UserCardBootstrap`, `UserTile`, `UserDetailPage` |
-| Bootstrap UI (desktop) | `react-bootstrap` cards on dashboard (lg+ screens) |
+| Bootstrap UI (desktop) | `BootstrapUsersPage` at `/dashboard/bootstrap` |
 | React Router — card click → profile page | Route `/users/:id` → `UserDetailPage` |
 | Functional components & hooks | All components use function components + hooks |
 
@@ -208,11 +209,12 @@ After login:
 |-------------|----------------|
 | Login page (Username, Password) | `src/pages/LoginPage.jsx` |
 | POST `https://hbauth.herokuapp.com/login` | `login()` in `src/services/api.js` |
-| Store access token in `localStorage` | `src/utils/storage.js` + `authSlice` |
+| Store access token in `localStorage` | `authPersistenceMiddleware` (not in reducers) |
+| Login via Redux thunk | `loginUser` in `authSlice` (shared loading/error) |
 | GET `https://hbauth.herokuapp.com/users` with Bearer token | `fetchUsers()` with `Authorization: Bearer {token}` |
 | Show Assignment 2 dashboard after login | Route `/dashboard` |
 | Logout button (top right) | `DashboardPage` header |
-| Logout removes token | `logout` action + `removeAccessToken()` |
+| Logout removes token | `logout` action → middleware calls `removeAccessToken()` |
 | Unauthenticated dashboard access → login | `ProtectedRoute` + `RootRedirect` |
 | Wrong credentials → "Invalid Login" | `getLoginErrorMessage()` in `src/utils/loginErrors.js` |
 
@@ -223,10 +225,12 @@ After login:
 | Requirement | Implementation |
 |-------------|----------------|
 | Jest configured as unit test framework | `jest.config.cjs`, `babel.config.cjs` |
-| Tests for business logic | `usersSlice`, `authSlice`, `api`, `loginErrors` |
+| Tests for business logic | `usersSlice`, `authSlice`, `api`, `loginErrors`, edit/delete |
 | Tests for rendered UI | `LoadingSpinner`, `ProtectedRoute`, `UserDetailPage` |
+| Navigation regression tests | `navigationFlow.test.jsx` (dashboard → profile, list not cleared) |
+| Auth persistence tests | `authPersistenceMiddleware` + `loginUser` thunk |
 
-**Test files:** `src/__tests__/*.test.js(x)`
+**Test files:** `src/__tests__/*.test.js(x)` — **9 suites, 30 tests**
 
 ---
 
@@ -279,8 +283,9 @@ Authorization: Bearer <access_token>
 |-------|--------|------|
 | `/` | Public | Redirects to `/login` or `/dashboard` based on auth |
 | `/login` | Public | Login form |
-| `/dashboard` | Protected | User tiles dashboard (Assignments 1 & 2) |
-| `/users/:id` | Protected | Single user profile (Assignment 1) |
+| `/dashboard` | Protected | Ant Design user tiles (Assignment 2) |
+| `/dashboard/bootstrap` | Protected | Bootstrap card grid (Assignment 1) |
+| `/users/:id` | Protected | Single user profile; fetches by id if not in Redux |
 
 ---
 
@@ -323,7 +328,7 @@ Users data still comes from JSON Placeholder (same 10 users as the assignment).
 npm test
 ```
 
-Expected result: **7 test suites, 16 tests passed**.
+Expected result: **9 test suites, 30 tests passed**.
 
 ### Run tests in watch mode (during development)
 
@@ -335,13 +340,15 @@ npm run test:watch
 
 | Test file | Covers |
 |-----------|--------|
-| `usersSlice.test.js` | Redux update, delete, load users |
-| `authSlice.test.js` | Login success, logout, localStorage |
-| `api.test.js` | Mock login, avatar URL, address formatting |
+| `usersSlice.test.js` | Load users, load by id, update, delete |
+| `usersSlice.editDelete.test.js` | Edit/delete via store dispatch |
+| `authSlice.test.js` | Pure reducers + `loginUser` thunk + middleware |
+| `api.test.js` | Mock login, `fetchUserById`, avatar helpers |
 | `loginErrors.test.js` | "Invalid Login" message logic |
-| `LoadingSpinner.test.jsx` | Loading UI render |
+| `LoadingSpinner.test.jsx` | Accessible loading UI |
 | `ProtectedRoute.test.jsx` | Auth redirect vs protected content |
-| `UserDetailPage.test.jsx` | Profile page render |
+| `UserDetailPage.test.jsx` | Profile from Redux + fetch-by-id deep link |
+| `navigationFlow.test.jsx` | Tile navigation without clearing user list |
 
 ---
 
@@ -379,15 +386,19 @@ React-Assignments/
 │   │   ├── UserCardBootstrap.jsx# Bootstrap cards (Assignment 1)
 │   │   └── UserTile.jsx         # Ant Design tiles (Assignment 2)
 │   ├── pages/
-│   │   ├── DashboardPage.jsx    # Main dashboard
-│   │   ├── LoginPage.jsx        # Login (Assignment 3)
-│   │   └── UserDetailPage.jsx   # Profile detail (Assignment 1)
+│   │   ├── DashboardPage.jsx       # Ant Design dashboard
+│   │   ├── BootstrapUsersPage.jsx  # Assignment 1 Bootstrap grid
+│   │   ├── LoginPage.jsx           # Login (Assignment 3)
+│   │   └── UserDetailPage.jsx      # Profile + fetch-by-id
 │   ├── services/
-│   │   └── api.js               # Login & fetch users
+│   │   └── api.js                  # Login, fetch users, fetchUserById
 │   ├── store/
-│   │   ├── authSlice.js         # Auth state (Assignment 3)
-│   │   ├── usersSlice.js        # Users state (Assignment 2)
+│   │   ├── authSlice.js            # loginUser thunk (pure reducers)
+│   │   ├── authPersistenceMiddleware.js
+│   │   ├── usersSlice.js           # loadUsers, loadUserById
 │   │   └── index.js
+│   ├── types/
+│   │   └── userPropTypes.js
 │   ├── utils/
 │   │   ├── avatar.js
 │   │   ├── loginErrors.js
@@ -455,6 +466,20 @@ Ensure you are in the project root and dependencies are installed (`npm install`
 ### After logout, still see dashboard
 
 Clear site data or use incognito — an old token may remain in `localStorage`.
+
+---
+
+## Architecture notes
+
+| Topic | Approach |
+|-------|----------|
+| User list on navigation | Redux list is **not** cleared when leaving the dashboard; `clearUsers()` only runs on **logout** |
+| Redux purity | Reducers are pure; `localStorage` is updated in `authPersistenceMiddleware` |
+| Profile deep links | `loadUserById` thunk + `fetchUserById()` when user is missing from Redux (refresh, direct URL) |
+| Auth orchestration | `loginUser` async thunk with `loading` / `error` in Redux (same pattern as `loadUsers`) |
+| PropTypes | `UserShape` and handlers on tiles, modals, routes |
+| Accessibility | `role="status"` loader, semantic profile links, image `alt` text, login `aria-describedby` for errors |
+| UI frameworks | Ant Design on main dashboard; Bootstrap on `/dashboard/bootstrap` only (no duplicate rendering) |
 
 ---
 

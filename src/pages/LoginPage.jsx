@@ -1,44 +1,34 @@
-import { useState } from 'react';
+import { useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Navigate, useLocation } from 'react-router-dom';
 import { Alert, Button, Card, Form, Input, Layout, Typography } from 'antd';
 import { LockOutlined, UserOutlined } from '@ant-design/icons';
-import { login } from '../services/api';
-import { loginSuccess } from '../store/authSlice';
-import { getLoginErrorMessage } from '../utils/loginErrors';
+import { clearAuthError, loginUser } from '../store/authSlice';
 
 const { Content } = Layout;
 const { Title } = Typography;
 
 function LoginPage() {
   const dispatch = useDispatch();
-  const isAuthenticated = useSelector((state) => state.auth.isAuthenticated);
+  const { isAuthenticated, loading, error } = useSelector((state) => state.auth);
   const location = useLocation();
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [form] = Form.useForm();
 
   const from = location.state?.from?.pathname || '/dashboard';
+  const errorId = 'login-error-message';
+
+  useEffect(() => {
+    return () => {
+      dispatch(clearAuthError());
+    };
+  }, [dispatch]);
 
   if (isAuthenticated) {
     return <Navigate to={from} replace />;
   }
 
-  const handleSubmit = async (values) => {
-    setLoading(true);
-    setError('');
-    try {
-      const data = await login(values.username, values.password);
-      const token = data.access_token || data.token || data.accessToken;
-      if (!token) {
-        setError('Invalid Login');
-        return;
-      }
-      dispatch(loginSuccess(token));
-    } catch (err) {
-      setError(getLoginErrorMessage(err));
-    } finally {
-      setLoading(false);
-    }
+  const handleSubmit = (values) => {
+    dispatch(loginUser(values));
   };
 
   return (
@@ -49,22 +39,40 @@ function LoginPage() {
             Sign In
           </Title>
           {error && (
-            <Alert title={error} type="error" showIcon className="mb-3" data-testid="login-error" />
+            <Alert
+              id={errorId}
+              title={error}
+              type="error"
+              showIcon
+              className="mb-3"
+              data-testid="login-error"
+              role="alert"
+            />
           )}
-          <Form layout="vertical" onFinish={handleSubmit} data-testid="login-form">
+          <Form
+            form={form}
+            layout="vertical"
+            onFinish={handleSubmit}
+            data-testid="login-form"
+            aria-describedby={error ? errorId : undefined}
+          >
             <Form.Item
               name="username"
               label="Username"
               rules={[{ required: true, message: 'Please enter username' }]}
             >
-              <Input prefix={<UserOutlined />} placeholder="Username" />
+              <Input prefix={<UserOutlined />} placeholder="Username" autoComplete="username" />
             </Form.Item>
             <Form.Item
               name="password"
               label="Password"
               rules={[{ required: true, message: 'Please enter password' }]}
             >
-              <Input.Password prefix={<LockOutlined />} placeholder="Password" />
+              <Input.Password
+                prefix={<LockOutlined />}
+                placeholder="Password"
+                autoComplete="current-password"
+              />
             </Form.Item>
             <Form.Item>
               <Button type="primary" htmlType="submit" block loading={loading}>

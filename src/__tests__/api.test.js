@@ -1,6 +1,13 @@
 process.env.VITE_MOCK_AUTH = 'true';
 
-import { login } from '../services/api';
+import { fetchUserById, login } from '../services/api';
+
+jest.mock('axios', () => ({
+  get: jest.fn(),
+  post: jest.fn(),
+}));
+
+import axios from 'axios';
 import { getAvatarUrl, formatAddress } from '../utils/avatar';
 
 describe('api service', () => {
@@ -14,6 +21,15 @@ describe('api service', () => {
       message: 'Invalid Login',
       isInvalidLogin: true,
     });
+  });
+});
+
+describe('fetchUserById', () => {
+  it('requests a single user from JSON Placeholder', async () => {
+    axios.get.mockResolvedValue({ data: { id: 1, name: 'Test' } });
+    const user = await fetchUserById(1);
+    expect(axios.get).toHaveBeenCalledWith('https://jsonplaceholder.typicode.com/users/1');
+    expect(user.name).toBe('Test');
   });
 });
 
